@@ -1,5 +1,7 @@
 pluginManagement {
   repositories {
+    gradlePluginPortal()
+    mavenCentral()
     google {
       content {
         includeGroupByRegex("com\\.android.*")
@@ -7,8 +9,16 @@ pluginManagement {
         includeGroupByRegex("androidx.*")
       }
     }
-    mavenCentral()
-    gradlePluginPortal()
+  }
+  resolutionStrategy {
+    eachPlugin {
+      // The compose plugin marker artifact intermittently fails to resolve
+      // (404 from Maven Central / Plugin Portal) even though the plugin
+      // itself is published; resolve the implementation module directly.
+      if (requested.id.id == "org.jetbrains.kotlin.plugin.compose") {
+        useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:${requested.version}")
+      }
+    }
   }
 }
 

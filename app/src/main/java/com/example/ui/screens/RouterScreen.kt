@@ -1,6 +1,9 @@
 package com.example.ui.screens
 
 import android.annotation.SuppressLint
+import android.net.http.SslError
+import android.webkit.SslErrorHandler
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -69,6 +72,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
 import com.example.data.local.RouterConfig
 import com.example.data.local.RouterType
+import com.example.data.network.NetworkTools
 import com.example.data.network.RouterProbe
 import com.example.ui.RouterUiState
 import com.example.ui.theme.LocalStatusColors
@@ -600,8 +604,47 @@ fun RouterWebViewScreen(
                     settings.domStorageEnabled = true
                     settings.allowFileAccess = false
                     settings.allowContentAccess = false
-                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    // The panel is plain HTTP on the LAN (cleartext allowed in
+                    // the manifest); its own subresources must load too.
+                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                     webViewClient = object : WebViewClient() {
+                        // Routers that force http -> https with legacy TLS make
+                        // WebView fail with ERR_SSL_VERSION_OR_CIPHER_MISMATCH.
+                        // Keep the panel on HTTP: rewrite https navigations to
+                        // the router back to http, with a loop guard in case
+                        // the router truly refuses to serve HTTP at all.
+                        private val downgradeTimes = mutableListOf<Long>()
+                        private var httpsFallbackTried = false
+                        private var httpsWorks = false
+
+                        private fun isSafeHost(host: String): Boolean =
+                            host.equals(allowedHost, ignoreCase = true) ||
+                                RouterProbe.isPrivateLanHost(host)
+
+                        private fun downgradeToHttp(view: WebView, httpsUrl: String): Boolean {
+                            val httpUrl = NetworkTools.downgradeHttpsToHttp(httpsUrl) ?: return false
+                            val now = System.currentTimeMillis()
+                            downgradeTimes.removeAll { now - it > 15_000 }
+                            downgradeTimes.add(now)
+                            if (downgradeTimes.size > 3) {
+                                view.loadDataWithBaseURL(
+                                    null,
+                                    "<html dir=\"rtl\" lang=\"ar\"><body style=\"font-family:sans-serif;padding:24px\">" +
+                                        "<h3>تعذّر فتح لوحة الراوتر</h3>" +
+                                        "<p>الراوتر بيحوّل الاتصال إجباريًا إلى HTTPS بتشفير قديم لا يقبله المتصفح الداخلي، " +
+                                        "ولا يقدّم اللوحة عبر HTTP.</p>" +
+                                        "<p>جرّب فتح عنوان الراوتر من متصفح الهاتف، أو عطّل خيار تحويل HTTP إلى HTTPS " +
+                                        "من إعدادات الراوتر إن وُجد، ثم أعد فتح اللوحة من هنا.</p></body></html>",
+                                    "text/html",
+                                    "utf-8",
+                                    null,
+                                )
+                                return true
+                            }
+                            view.loadUrl(httpUrl)
+                            return true
+                        }
+
                         override fun shouldOverrideUrlLoading(
                             view: WebView?,
                             request: WebResourceRequest?,
@@ -609,10 +652,63 @@ fun RouterWebViewScreen(
                             val reqUri = request?.url ?: return true
                             val scheme = reqUri.scheme?.lowercase()
                             val host = reqUri.host.orEmpty()
-                            // Allow navigation only to HTTP/HTTPS on the configured router host or private LAN
-                            val validScheme = scheme == "http" || scheme == "https"
-                            val safeHost = host.equals(allowedHost, ignoreCase = true) || RouterProbe.isPrivateLanHost(host)
-                            return !(validScheme && safeHost)
+                            if (!isSafeHost(host)) return true
+                            if (scheme == "https" && view != null && !httpsWorks) {
+                                return downgradeToHttp(view, reqUri.toString())
+                            }
+                            // Allow HTTP always; HTTPS only once it has proven
+                            // to load (modern router with HTTP disabled).
+                            return !(scheme == "http" || (scheme == "https" && httpsWorks))
+                        }
+
+                        override fun onPageFinished(view: WebView?, finishedUrl: String?) {
+                            super.onPageFinished(view, finishedUrl)
+                            if (finishedUrl?.startsWith("https://", ignoreCase = true) == true) {
+                                httpsWorks = true
+                            }
+                        }
+
+                        override fun onReceivedError(
+                            view: WebView?,
+                            request: WebResourceRequest?,
+                            error: WebResourceError?,
+                        ) {
+                            super.onReceivedError(view, request, error)
+                            if (view == null || request?.isForMainFrame != true) return
+                            val reqUrl = request.url?.toString().orEmpty()
+                            val host = request.url?.host.orEmpty()
+                            if (!isSafeHost(host)) return
+                            when {
+                                // Server-side redirect to legacy https is not
+                                // seen by shouldOverrideUrlLoading; the TLS
+                                // handshake failure lands here instead.
+                                reqUrl.startsWith("https://", ignoreCase = true) &&
+                                    error?.errorCode == ERROR_FAILED_SSL_HANDSHAKE ->
+                                    downgradeToHttp(view, reqUrl)
+                                // HTTP panel not answering at all: try https
+                                // once (modern routers with HTTP disabled).
+                                reqUrl.startsWith("http://", ignoreCase = true) &&
+                                    !httpsFallbackTried &&
+                                    (error?.errorCode == ERROR_CONNECT ||
+                                        error?.errorCode == ERROR_TIMEOUT ||
+                                        error?.errorCode == ERROR_HOST_LOOKUP) -> {
+                                    httpsFallbackTried = true
+                                    NetworkTools.upgradeHttpToHttps(reqUrl)?.let { view.loadUrl(it) }
+                                }
+                            }
+                        }
+
+                        override fun onReceivedSslError(
+                            view: WebView?,
+                            handler: SslErrorHandler?,
+                            error: SslError?,
+                        ) {
+                            // Router panels use self-signed certificates; the
+                            // user explicitly opened this private-LAN panel.
+                            val host = runCatching {
+                                android.net.Uri.parse(error?.url.orEmpty()).host.orEmpty()
+                            }.getOrDefault("")
+                            if (isSafeHost(host)) handler?.proceed() else handler?.cancel()
                         }
                     }
                     loadUrl(url)

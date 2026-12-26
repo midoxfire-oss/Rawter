@@ -37,4 +37,23 @@ class NetworkToolsTest {
         assertTrue(NetworkTools.macVendor("4C:5E:0C:01:02:03").contains("MikroTik"))
         assertTrue(NetworkTools.macVendor("02:11:22:33:44:55").contains("عشوائي"))
     }
+
+    @Test fun routerPanelHttp() {
+        assertEquals("http://192.168.1.1", NetworkTools.routerPanelHttpUrl("192.168.1.1", 80))
+        assertEquals("http://192.168.1.1", NetworkTools.routerPanelHttpUrl("192.168.1.1", 443))
+        assertEquals("http://192.168.1.1:8080", NetworkTools.routerPanelHttpUrl("192.168.1.1", 8080))
+        assertEquals(
+            "http://192.168.1.1/login?next=/home",
+            NetworkTools.downgradeHttpsToHttp("https://192.168.1.1/login?next=/home"),
+        )
+        assertEquals(
+            "http://192.168.1.1:8080/",
+            NetworkTools.downgradeHttpsToHttp("https://192.168.1.1:8443/"),
+        )
+        assertNull(NetworkTools.downgradeHttpsToHttp("http://192.168.1.1/"))
+        assertEquals(
+            "https://192.168.1.1/",
+            NetworkTools.upgradeHttpToHttps("http://192.168.1.1/"),
+        )
+    }
 }

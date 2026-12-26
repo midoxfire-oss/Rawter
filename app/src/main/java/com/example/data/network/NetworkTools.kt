@@ -208,4 +208,45 @@ object NetworkTools {
             else -> "شركة غير موجودة في القائمة المحلية (OUI $oui)"
         }
     }
+
+    /**
+     * Router web panels are opened over plain HTTP on the LAN on purpose:
+     * many home routers redirect http -> https with a legacy TLS version /
+     * cipher that modern WebView rejects (ERR_SSL_VERSION_OR_CIPHER_MISMATCH),
+     * which left the panel unreachable. Cleartext is already allowed in the
+     * manifest; the panel is a private-LAN address the user typed/confirmed.
+     */
+    fun routerPanelHttpUrl(host: String, port: Int): String {
+        val cleanHost = host.trim().trim('[', ']')
+        val hostPart = if (cleanHost.contains(':')) "[$cleanHost]" else cleanHost
+        // 443 is the HTTPS port; the HTTP panel lives on 80.
+        val portPart = if (port <= 0 || port == 80 || port == 443) "" else ":$port"
+        return "http://$hostPart$portPart"
+    }
+
+    /** Rewrite an https:// router-panel URL back to http://, or null if not https. */
+    fun downgradeHttpsToHttp(url: String): String? = rewriteScheme(url, from = "https", to = "http")
+
+    /** Rewrite an http:// router-panel URL to https:// (fallback only), or null if not http. */
+    fun upgradeHttpToHttps(url: String): String? = rewriteScheme(url, from = "http", to = "https")
+
+    private fun rewriteScheme(url: String, from: String, to: String): String? {
+        val uri = runCatching { java.net.URI(url.trim()) }.getOrNull() ?: return null
+        if (!uri.scheme.equals(from, ignoreCase = true)) return null
+        val host = uri.host ?: return null
+        val hostPart = if (host.contains(':')) "[$host]" else host
+        val port = when {
+            uri.port == -1 -> -1
+            to == "http" && uri.port == 443 -> -1
+            to == "http" && uri.port == 8443 -> 8080
+            to == "https" && uri.port == 80 -> -1
+            to == "https" && uri.port == 8080 -> 8443
+            else -> uri.port
+        }
+        val portPart = if (port == -1) "" else ":$port"
+        val path = uri.rawPath.orEmpty().ifBlank { "/" }
+        val query = uri.rawQuery?.let { "?$it" }.orEmpty()
+        val fragment = uri.rawFragment?.let { "#$it" }.orEmpty()
+        return "$to://$hostPart$portPart$path$query$fragment"
+    }
 }

@@ -15,6 +15,7 @@ import com.example.data.network.DriverResult
 import com.example.data.network.LiveTrafficSample
 import com.example.data.network.LocalNetworkInfo
 import com.example.data.network.NetworkInfoProvider
+import com.example.data.network.NetworkTools
 import com.example.data.network.RouterProbeResult
 import com.example.data.network.SecurityAuditReport
 import com.example.data.network.SpeedTestEngine
@@ -175,13 +176,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             emitSnackbar("اتصل بشبكة واي فاي أو أدخل عنوان الراوتر أولاً")
             return
         }
-        val scheme = if (cfg.useHttps) "https" else "http"
-        val defaultPort = if (cfg.useHttps) 443 else 80
-        val portPart = if (cfg.port <= 0 || cfg.port == defaultPort) "" else ":${cfg.port}"
+        // The web panel always starts over plain HTTP (cleartext on the LAN):
+        // routers that force https often use legacy TLS that WebView rejects
+        // with ERR_SSL_VERSION_OR_CIPHER_MISMATCH. The API connection config
+        // (cfg.useHttps) is unchanged; the panel falls back to https only if
+        // the HTTP panel does not answer at all (see RouterWebViewScreen).
         _uiState.update {
             it.copy(
                 isWebPanelOpen = true,
-                webPanelUrl = "$scheme://$targetHost$portPart",
+                webPanelUrl = NetworkTools.routerPanelHttpUrl(targetHost, cfg.port),
             )
         }
     }

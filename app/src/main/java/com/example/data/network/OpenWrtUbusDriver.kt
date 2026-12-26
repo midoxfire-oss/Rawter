@@ -138,15 +138,22 @@ class OpenWrtUbusDriver(
                         .put("target", "REJECT")
                         .put("enabled", "1"),
                 )
-            callUbus(token, "uci", "add", addParams)
+            if (!ubusOk(callUbus(token, "uci", "add", addParams))) {
+                return@withContext DriverResult.Failure("رفض OpenWrt إضافة قاعدة الحظر")
+            }
         } else {
             val delParams = JSONObject()
                 .put("config", "firewall")
                 .put("section", sectionName)
+            // Deleting a missing section is fine; commit result decides.
             callUbus(token, "uci", "delete", delParams)
         }
-        callUbus(token, "uci", "commit", JSONObject().put("config", "firewall"))
-        callUbus(token, "luci", "setInitAction", JSONObject().put("name", "firewall").put("action", "restart"))
+        if (!ubusOk(callUbus(token, "uci", "commit", JSONObject().put("config", "firewall")))) {
+            return@withContext DriverResult.Failure("فشل حفظ إعدادات جدار حماية OpenWrt")
+        }
+        if (!ubusOk(callUbus(token, "luci", "setInitAction", JSONObject().put("name", "firewall").put("action", "restart")))) {
+            return@withContext DriverResult.Failure("حُفظت القاعدة لكن فشلت إعادة تشغيل جدار حماية OpenWrt")
+        }
         DriverResult.Success(Unit, if (blocked) "تم قطع الإنترنت عن الجهاز عبر جدار الحماية" else "تم رفع الحظر عن الجهاز")
     }
 
@@ -155,7 +162,7 @@ class OpenWrtUbusDriver(
             ?: return@withContext DriverResult.Failure("فشلت المصادقة مع OpenWrt")
         cachedSessionToken = token
         val res = callUbus(token, "system", "reboot", JSONObject())
-        if (res == null) {
+        if (!ubusOk(res)) {
             DriverResult.Failure("تعذّر إرسال أمر إعادة التشغيل إلى OpenWrt")
         } else {
             DriverResult.Success(Unit, "تم إرسال أمر إعادة تشغيل OpenWrt")
@@ -239,6 +246,12 @@ class OpenWrtUbusDriver(
             ?.optJSONObject(1)
             ?.optString("ubus_rpc_session")
             ?.takeIf { it.isNotBlank() }
+    }
+
+    private fun ubusOk(res: JSONObject?): Boolean {
+        if (res == null || res.has("error")) return false
+        val result = res.optJSONArray("result") ?: return false
+        return result.length() > 0 && result.optInt(0, -1) == 0
     }
 
     private fun callUbus(

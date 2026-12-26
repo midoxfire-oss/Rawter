@@ -50,6 +50,7 @@ enum class AppTab {
     SECURITY,
     USAGE,
     ROUTER,
+    TOOLS,
     SETTINGS,
 }
 

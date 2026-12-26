@@ -428,7 +428,7 @@ class MikroTikRestDriver(
             runCatching {
                 val payload = JSONObject()
                     .put("servers", "$primaryDns,$secondaryDns")
-                    .put("allow-remote-requests", "true")
+                    .put("allow-remote-requests", "false")
                 val req = baseRequest(restUrl("ip/dns/set"))
                     .post(payload.toString().toRequestBody(jsonType))
                     .build()
@@ -447,7 +447,7 @@ class MikroTikRestDriver(
     private fun getJsonArray(path: String): JSONArray {
         val req = baseRequest(restUrl(path)).get().build()
         return client.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) return JSONArray()
+            if (!resp.isSuccessful) throw IllegalStateException("MikroTik HTTP ${resp.code} for $path")
             val text = resp.body?.string().orEmpty().trim()
             if (text.startsWith("[")) JSONArray(text) else JSONArray()
         }

@@ -6,7 +6,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
 import android.os.PersistableBundle
+import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -60,6 +63,8 @@ import com.example.R
 import com.example.data.local.RouterConfig
 import com.example.data.local.RouterType
 import com.example.util.FormatUtils
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 
 @Composable
 fun MyCredentialsCard(
@@ -85,6 +90,7 @@ fun MyCredentialsCard(
 ) {
     val context = LocalContext.current
     var showEditDialog by remember { mutableStateOf(false) }
+    var showWifiQr by remember { mutableStateOf(false) }
     val copiedMsg = stringResource(R.string.creds_copied_field)
 
     val effectiveWifiName = config.wifiSsid.ifBlank { detectedSsid.orEmpty() }
@@ -202,6 +208,16 @@ fun MyCredentialsCard(
                 revealTag = "reveal_wifi_password_button",
             )
 
+            if (effectiveWifiName.isNotBlank() && !revealedWifiPassword.isNullOrBlank()) {
+                OutlinedButton(
+                    onClick = { showWifiQr = true },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp).testTag("wifi_qr_button"),
+                ) {
+                    Text("مشاركة الواي فاي بـ QR", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
@@ -263,6 +279,36 @@ fun MyCredentialsCard(
                 }
             }
         }
+    }
+
+
+    if (showWifiQr && !revealedWifiPassword.isNullOrBlank()) {
+        val qrBitmap = remember(effectiveWifiName, revealedWifiPassword) {
+            runCatching {
+                fun esc(s: String) = s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace(":", "\\:")
+                val payload = "WIFI:T:WPA;S:${esc(effectiveWifiName)};P:${esc(revealedWifiPassword)};;"
+                val matrix = QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 512, 512)
+                Bitmap.createBitmap(512, 512, Bitmap.Config.RGB_565).apply {
+                    for (x in 0 until 512) for (y in 0 until 512) {
+                        setPixel(x, y, if (matrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+                    }
+                }
+            }.getOrNull()
+        }
+        AlertDialog(
+            onDismissRequest = { showWifiQr = false },
+            title = { Text(effectiveWifiName) },
+            text = {
+                if (qrBitmap != null) {
+                    Image(bitmap = qrBitmap.asImageBitmap(), contentDescription = "Wi-Fi QR", modifier = Modifier.size(260.dp))
+                } else {
+                    Text("تعذّر توليد رمز QR")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showWifiQr = false }) { Text(stringResource(R.string.action_close)) }
+            },
+        )
     }
 
     if (showEditDialog) {

@@ -1,6 +1,6 @@
 {
   "name": "راوتر برو",
-  "description": "تطبيق لإدارة الراوتر ومراقبة الأجهزة المتصلة واستهلاكها وتحديد السرعات وحدود الباقة",
+  "description": "تطبيق لفحص الأجهزة المتصلة وقياس السرعة وتأمين الراوتر؛ التحكم في السرعة والاستهلاك والقطع يتطلب راوتر MikroTik (حظر فقط على OpenWrt)، والراوترات العادية فحص ولوحة ويب فقط",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

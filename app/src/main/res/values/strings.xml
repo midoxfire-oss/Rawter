@@ -7,6 +7,7 @@
     <string name="nav_security">الأمان</string>
     <string name="nav_usage">الاستهلاك</string>
     <string name="nav_router">الراوتر</string>
+    <string name="nav_tools">أدوات</string>
     <string name="nav_settings">الإعدادات</string>
 
     <!-- General Actions -->
@@ -70,7 +71,7 @@
     <string name="control_quota_section">حد الاستهلاك والقطع التلقائي</string>
     <string name="control_quota_label">الحد الأقصى بالميجابايت (0 = غير محدود)</string>
     <string name="control_auto_cut">قطع النت تلقائياً عند الوصول للحد</string>
-    <string name="control_auto_cut_desc">يتم القطع فور وصول الاستهلاك إلى الحد المحدد</string>
+    <string name="control_auto_cut_desc">يتم القطع عند وصول الاستهلاك إلى الحد، بشرط ربط MikroTik وتشغيل التطبيق للمزامنة</string>
     <string name="control_lan_notice">في وضع الفحص المحلي يتم حفظ القواعد على جهازك فقط. لتطبيق تحديد السرعة وقطع النت مباشرة على الراوتر، اربط راوتر MikroTik أو OpenWrt من تبويب «الراوتر» أو استخدم «لوحة الراوتر».</string>
     <string name="control_quota_used">المستهلك في الدورة: %1$s</string>
     <string name="control_quota_of">من %1$s</string>
@@ -91,7 +92,7 @@
     <string name="usage_upload">رفع</string>
     <string name="usage_top_consumers">الأجهزة الأكثر استهلاكاً</string>
     <string name="usage_events_title">سجل الأحداث والتحكم</string>
-    <string name="usage_empty_chart">لا توجد قياسات استهلاك بعد. عند ربط راوتر يدعم قراءة العدادات (مثل MikroTik أو OpenWrt) ستظهر الأرقام والرسوم البيانية هنا تلقائياً.</string>
+    <string name="usage_empty_chart">لا توجد قياسات استهلاك بعد. عند ربط راوتر MikroTik يدعم قراءة العدادات ستظهر الأرقام والرسوم البيانية هنا تلقائياً.</string>
     <string name="usage_empty_events">لا توجد أحداث مسجلة بعد</string>
 
     <!-- Router Screen -->
@@ -110,7 +111,7 @@
     <string name="router_password_saved">كلمة المرور محفوظة ومشفّرة على الجهاز</string>
     <string name="router_compat_title">دليل التوافق والصلاحيات</string>
     <string name="router_compat_mikrotik">MikroTik RouterOS v7+: يدعم قراءة الأجهزة، عدادات الاستهلاك الحقيقية، تحديد السرعة (Simple Queues)، وقطع النت تلقائياً عند انتهاء الحد (Firewall Rules).</string>
-    <string name="router_compat_openwrt">OpenWrt (ubus): يدعم قراءة الأجهزة المتصلة وحظر/فك الأجهزة عبر جدار الحماية (Firewall) وقراءة العدادات عند تثبيت nlbwmon.</string>
+    <string name="router_compat_openwrt">OpenWrt (ubus): يدعم قراءة الأجهزة المتصلة وحظر/فك الأجهزة عبر جدار الحماية (Firewall) ولا يقرأ عدادات استهلاك ولا يحدد سرعة لكل جهاز (غير مدمجين في ubus القياسي).</string>
     <string name="router_compat_isp">راوترات WE وHuawei وZTE وTP-Link: لا توفر API مفتوح للتحكم التلقائي؛ يمكنك فحص الأجهزة المتصلة وفتح صفحة إدارة الراوتر مباشرة من داخل التطبيق.</string>
     <string name="webview_title">لوحة تحكم الراوتر</string>
     <string name="webview_insecure_notice">تصفح محلي للراوتر</string>

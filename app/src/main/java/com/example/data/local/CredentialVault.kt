@@ -193,12 +193,12 @@ class CredentialVault(private val context: Context) {
         return keyGen.generateKey()
     }
 
-    private fun encrypt(plain: String): Pair<String, String>? = runCatching {
+    private fun encrypt(plain: String): Pair<String, String> {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
         val ct = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
-        Base64.encodeToString(ct, Base64.NO_WRAP) to Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
-    }.getOrNull()
+        return Base64.encodeToString(ct, Base64.NO_WRAP) to Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
+    }
 
     private fun decrypt(ctBase64: String, ivBase64: String): String = runCatching {
         val cipher = Cipher.getInstance(TRANSFORMATION)

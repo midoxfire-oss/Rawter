@@ -296,7 +296,7 @@ object SecurityAuditor {
             }
             score += portPts.coerceIn(0, 20)
         } else {
-            score += 8 // neutral baseline before running audit
+            score += 0 // no audit yet: no free points
         }
 
         // Up to 10 pts for HTTPS config

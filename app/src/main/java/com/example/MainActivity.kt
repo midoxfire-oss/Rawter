@@ -23,11 +23,13 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Router
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
@@ -65,6 +67,7 @@ import com.example.ui.screens.RouterScreen
 import com.example.ui.screens.RouterWebViewScreen
 import com.example.ui.screens.SecurityScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.ToolsScreen
 import com.example.ui.screens.UsageScreen
 import com.example.ui.screens.copyPlainOrSensitive
 import com.example.ui.theme.RouterProTheme
@@ -95,6 +98,7 @@ private val navItems = listOf(
     NavItem(AppTab.SECURITY, R.string.nav_security, Icons.Filled.Shield, Icons.Outlined.Shield),
     NavItem(AppTab.USAGE, R.string.nav_usage, Icons.Filled.DataUsage, Icons.Outlined.DataUsage),
     NavItem(AppTab.ROUTER, R.string.nav_router, Icons.Filled.Router, Icons.Outlined.Router),
+    NavItem(AppTab.TOOLS, R.string.nav_tools, Icons.Filled.Build, Icons.Outlined.Build),
     NavItem(AppTab.SETTINGS, R.string.nav_settings, Icons.Filled.Settings, Icons.Outlined.Settings),
 )
 
@@ -290,6 +294,7 @@ private fun RouterProApp(vm: MainViewModel) {
                                 onRebootRouter = vm::rebootRouter,
                                 onHardenServices = vm::hardenServices,
                             )
+                            AppTab.TOOLS -> ToolsScreen()
                             AppTab.SETTINGS -> SettingsScreen(
                                 config = config,
                                 hasLocationPermission = uiState.networkInfo.hasLocationPermission,

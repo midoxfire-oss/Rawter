@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">راوتر برو</string>
+
+    <!-- Navigation -->
+    <string name="nav_devices">الأجهزة</string>
+    <string name="nav_security">الأمان</string>
+    <string name="nav_usage">الاستهلاك</string>
+    <string name="nav_router">الراوتر</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- General Actions -->
+    <string name="action_scan">فحص الشبكة</string>
+    <string name="action_scanning">جاري الفحص…</string>
+    <string name="action_stop_scan">إيقاف الفحص</string>
+    <string name="action_refresh">تحديث</string>
+    <string name="action_save">حفظ وتطبيق</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_connect">اتصال بالراوتر</string>
+    <string name="action_disconnect">فصل الاتصال</string>
+    <string name="action_open_web_panel">فتح لوحة الراوتر</string>
+    <string name="action_detect_router">اكتشاف نوع الراوتر</string>
+    <string name="action_cut_internet">قطع النت</string>
+    <string name="action_restore_internet">إعادة النت</string>
+    <string name="action_reset_counter">تصفير العداد</string>
+    <string name="action_reset_all_counters">تصفير كل العدادات</string>
+    <string name="action_clear_devices">مسح البيانات المحفوظة</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_enable_location">إظهار اسم الشبكة</string>
+
+    <!-- Hero & Metrics -->
+    <string name="hero_no_wifi">غير متصل بشبكة واي فاي</string>
+    <string name="hero_connected_wifi">متصل بالشبكة المحلية</string>
+    <string name="hero_gateway_label">بوابة الراوتر</string>
+    <string name="hero_signal_label">قوة الإشارة</string>
+    <string name="hero_link_speed_label">سرعة الربط</string>
+    <string name="metric_online">متصل الآن</string>
+    <string name="metric_total_usage">إجمالي الاستهلاك</string>
+    <string name="metric_limited">محدود / مقطوع</string>
+    <string name="mode_lan_only">فحص محلي (LAN)</string>
+    <string name="mode_mikrotik">متصل بـ MikroTik</string>
+    <string name="mode_openwrt">متصل بـ OpenWrt</string>
+    <string name="mode_web_only">وضع لوحة الويب</string>
+
+    <!-- Filters -->
+    <string name="filter_all">الكل</string>
+    <string name="filter_online">متصل</string>
+    <string name="filter_limited">محدد السرعة</string>
+    <string name="filter_blocked">مقطوع</string>
+    <string name="filter_quota">بحد باقة</string>
+
+    <!-- Empty state -->
+    <string name="empty_devices_title">لا توجد أجهزة مكتشفة بعد</string>
+    <string name="empty_devices_body">اضغط «فحص الشبكة» لاكتشاف الأجهزة المتصلة بنفس الراوتر الآن، أو اربط الراوتر عبر API لعرض الاستهلاك والتحكم في السرعة وقطع النت تلقائياً.</string>
+
+    <!-- Device Status & Control Sheet -->
+    <string name="status_online">متصل</string>
+    <string name="status_offline">غير متصل</string>
+    <string name="status_blocked">مقطوع عنه النت</string>
+    <string name="status_gateway">الراوتر</string>
+    <string name="status_this_phone">جهازك الحالي</string>
+    <string name="status_unlimited">غير محدود</string>
+    <string name="control_device_title">التحكم في الجهاز</string>
+    <string name="control_nickname_label">اسم الجهاز (مثلاً: موبايل أحمد)</string>
+    <string name="control_category_label">نوع الجهاز</string>
+    <string name="control_speed_section">تحديد السرعة</string>
+    <string name="control_download_limit">حد التحميل (Download)</string>
+    <string name="control_upload_limit">حد الرفع (Upload)</string>
+    <string name="control_quota_section">حد الاستهلاك والقطع التلقائي</string>
+    <string name="control_quota_label">الحد الأقصى بالميجابايت (0 = غير محدود)</string>
+    <string name="control_auto_cut">قطع النت تلقائياً عند الوصول للحد</string>
+    <string name="control_auto_cut_desc">يتم القطع فور وصول الاستهلاك إلى الحد المحدد</string>
+    <string name="control_lan_notice">في وضع الفحص المحلي يتم حفظ القواعد على جهازك فقط. لتطبيق تحديد السرعة وقطع النت مباشرة على الراوتر، اربط راوتر MikroTik أو OpenWrt من تبويب «الراوتر» أو استخدم «لوحة الراوتر».</string>
+    <string name="control_quota_used">المستهلك في الدورة: %1$s</string>
+    <string name="control_quota_of">من %1$s</string>
+    <string name="control_no_usage_yet">لا توجد بيانات استهلاك من الراوتر بعد</string>
+
+    <!-- Device categories -->
+    <string name="cat_phone">موبايل</string>
+    <string name="cat_pc">كمبيوتر</string>
+    <string name="cat_tv">تلفاز</string>
+    <string name="cat_router">راوتر</string>
+    <string name="cat_iot">جهاز ذكي</string>
+    <string name="cat_unknown">جهاز آخر</string>
+
+    <!-- Usage Screen -->
+    <string name="usage_title">استهلاك الباقة</string>
+    <string name="usage_subtitle">مقارنة استهلاك كل جهاز وسجل الأوامر</string>
+    <string name="usage_download">تحميل</string>
+    <string name="usage_upload">رفع</string>
+    <string name="usage_top_consumers">الأجهزة الأكثر استهلاكاً</string>
+    <string name="usage_events_title">سجل الأحداث والتحكم</string>
+    <string name="usage_empty_chart">لا توجد قياسات استهلاك بعد. عند ربط راوتر يدعم قراءة العدادات (مثل MikroTik أو OpenWrt) ستظهر الأرقام والرسوم البيانية هنا تلقائياً.</string>
+    <string name="usage_empty_events">لا توجد أحداث مسجلة بعد</string>
+
+    <!-- Router Screen -->
+    <string name="router_title">إعداد الراوتر</string>
+    <string name="router_subtitle">اربط راوترك للتحكم المباشر أو افتح لوحته الداخلية</string>
+    <string name="router_type_label">نوع نظام الراوتر</string>
+    <string name="router_type_mikrotik">MikroTik RouterOS (v7+ REST API)</string>
+    <string name="router_type_openwrt">OpenWrt (ubus / LuCI RPC)</string>
+    <string name="router_type_web">راوتر منزلي عادي (WE / Huawei / ZTE / TP-Link)</string>
+    <string name="router_gateway_label">عنوان الراوتر (IP)</string>
+    <string name="router_port_label">المنفذ (Port)</string>
+    <string name="router_https_label">استخدام اتصال مشفر (HTTPS)</string>
+    <string name="router_http_warning">تنبيه: الاتصال عبر HTTP داخل الشبكة المحلية غير مشفّر. تأكد أنك على شبكتك المنزلية فقط.</string>
+    <string name="router_user_label">اسم المستخدم</string>
+    <string name="router_password_label">كلمة مرور الراوتر</string>
+    <string name="router_password_saved">كلمة المرور محفوظة ومشفّرة على الجهاز</string>
+    <string name="router_compat_title">دليل التوافق والصلاحيات</string>
+    <string name="router_compat_mikrotik">MikroTik RouterOS v7+: يدعم قراءة الأجهزة، عدادات الاستهلاك الحقيقية، تحديد السرعة (Simple Queues)، وقطع النت تلقائياً عند انتهاء الحد (Firewall Rules).</string>
+    <string name="router_compat_openwrt">OpenWrt (ubus): يدعم قراءة الأجهزة المتصلة وحظر/فك الأجهزة عبر جدار الحماية (Firewall) وقراءة العدادات عند تثبيت nlbwmon.</string>
+    <string name="router_compat_isp">راوترات WE وHuawei وZTE وTP-Link: لا توفر API مفتوح للتحكم التلقائي؛ يمكنك فحص الأجهزة المتصلة وفتح صفحة إدارة الراوتر مباشرة من داخل التطبيق.</string>
+    <string name="webview_title">لوحة تحكم الراوتر</string>
+    <string name="webview_insecure_notice">تصفح محلي للراوتر</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_subtitle">خيارات المراقبة والمظهر والخصوصية</string>
+    <string name="settings_polling_label">تحديث الاستهلاك التلقائي</string>
+    <string name="polling_manual">يدوي</string>
+    <string name="polling_10s">10 ثوانٍ</string>
+    <string name="polling_30s">30 ثانية</string>
+    <string name="polling_60s">دقيقة</string>
+    <string name="settings_autocut_master">تفعيل القطع التلقائي عند انتهاء الحد</string>
+    <string name="settings_autocut_master_desc">يراقب الاستهلاك أثناء تشغيل التطبيق ويقطع النت تلقائياً عند تجاوز الحد</string>
+    <string name="settings_theme_label">المظهر</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_system">تلقائي</string>
+    <string name="settings_privacy_title">الخصوصية والأمان</string>
+    <string name="settings_privacy_body">جميع بيانات الشبكة وقواعد السرعة وكلمة مرور الراوتر تُحفظ محلياً ومشفرة داخل جهازك فقط عبر Android Keystore ولا يتم إرسالها لأي خادم خارجي.</string>
+    <string name="settings_location_title">إظهار اسم شبكة الواي فاي (SSID)</string>
+    <string name="settings_location_desc">يتطلب أندرويد صلاحية الموقع فقط لعرض اسم الشبكة المتصل بها</string>
+    <string name="settings_location_granted">مفعّلة</string>
+    <string name="settings_reset_confirm_title">مسح البيانات المحفوظة؟</string>
+    <string name="settings_reset_confirm_body">سيتم حذف قائمة الأجهزة والقواعد وسجل الأحداث المحلي فقط دون تعديل إعدادات الراوتر الفعلية.</string>
+
+    <!-- Security Screen -->
+    <string name="security_title">الأمان والحماية</string>
+    <string name="security_subtitle">افحص منافذ راوترك وأمّن شبكتك من أي دخول غير مصرح</string>
+    <string name="security_score_label">مؤشر حماية راوترك</string>
+    <string name="security_score_excellent">حماية ممتازة</string>
+    <string name="security_score_good">حماية جيدة</string>
+    <string name="security_score_needs_work">يحتاج تحسين</string>
+    <string name="security_scan_ports">فحص أمان الراوتر</string>
+    <string name="security_scanning_ports">جاري فحص المنافذ…</string>
+    <string name="security_ports_title">نتائج فحص منافذ البوابة</string>
+    <string name="security_ports_hint">اضغط «فحص أمان الراوتر» لاكتشاف المنافذ المفتوحة مثل Telnet أو FTP أو HTTP على راوترك المحلي فقط.</string>
+    <string name="security_ports_clean">ممتاز! لم يتم اكتشاف منافذ عالية الخطورة مفتوحة.</string>
+    <string name="security_untrusted_title">أجهزة غير مسمّاة متصلة الآن</string>
+    <string name="security_untrusted_none">كل الأجهزة المتصلة حالياً معرّفة ومسمّاة.</string>
+    <string name="security_untrusted_count">يوجد %1$d جهاز متصل بدون اسم مخصص. راجعها في تبويب الأجهزة أو اقطع عنها الإنترنت.</string>
+    <string name="security_review_devices">مراجعة الأجهزة</string>
+    <string name="security_pw_gen_title">مولّد كلمة مرور قوية لراوترك</string>
+    <string name="security_pw_gen_subtitle">توليد محلي عشوائي وآمن (SecureRandom) لتأمين الواي فاي أو لوحة الإدارة</string>
+    <string name="security_pw_length">الطول: %1$d حرف</string>
+    <string name="security_pw_upper">أحرف كبيرة (A-Z)</string>
+    <string name="security_pw_lower">أحرف صغيرة (a-z)</string>
+    <string name="security_pw_digits">أرقام (0-9)</string>
+    <string name="security_pw_symbols">رموز (!@#)</string>
+    <string name="security_pw_generate">توليد جديدة</string>
+    <string name="security_pw_copy">نسخ بأمان</string>
+    <string name="security_pw_copied">تم نسخ كلمة المرور بأمان</string>
+    <string name="security_pw_check_label">أو اختبر قوة كلمة مرورك الحالية (محلياً فقط)</string>
+    <string name="security_pw_strength_weak">ضعيفة</string>
+    <string name="security_pw_strength_medium">متوسطة</string>
+    <string name="security_pw_strength_strong">قوية</string>
+    <string name="security_pw_strength_very_strong">قوية جداً</string>
+    <string name="security_pw_entropy">قوة التشفير التقريبية: %1$d بت</string>
+    <string name="security_checklist_title">قائمة تأمين الراوتر (%1$d/%2$d)</string>
+    <string name="security_checklist_subtitle">طبّق هذه الخطوات من لوحة تحكم راوترك لإغلاق أشهر طرق الاختراق</string>
+    <string name="cd_copy_password">نسخ كلمة المرور</string>
+    <string name="cd_refresh_password">توليد كلمة مرور جديدة</string>
+
+    <!-- My Credentials Card -->
+    <string name="creds_title">بيانات شبكتي وراوتري</string>
+    <string name="creds_subtitle">محفوظة محلياً ومشفّرة داخل جهازك فقط عبر Android Keystore</string>
+    <string name="creds_router_name">اسم الراوتر</string>
+    <string name="creds_router_user">اسم مستخدم الراوتر</string>
+    <string name="creds_router_password">باسورد الراوتر</string>
+    <string name="creds_wifi_name">اسم شبكة الواي فاي</string>
+    <string name="creds_wifi_password">باسورد الواي فاي</string>
+    <string name="creds_not_saved">غير محفوظ بعد</string>
+    <string name="creds_edit">تعديل / حفظ</string>
+    <string name="creds_fetch_from_router">جلب من الراوتر (API)</string>
+    <string name="creds_android_note">ملاحظة: نظام أندرويد يمنع أي تطبيق من قراءة باسورد الواي فاي المخزن في إعدادات الهاتف تلقائياً. يمكنك حفظه هنا مشفّراً لإظهاره ونسخه وقت ما تحب، أو جلبه مباشرة من راوتر MikroTik/OpenWrt.</string>
+    <string name="creds_copied_field">تم النسخ بأمان</string>
+    <string name="creds_saved_ok">تم حفظ بيانات شبكتك وراوترك مشفّرة</string>
+
+    <!-- Speed Test -->
+    <string name="speed_title">قياس سرعة الشبكة الحالية</string>
+    <string name="speed_subtitle">اختبار حقيقي للتحميل والرفع وزمن الاستجابة (Ping)</string>
+    <string name="speed_start">ابدأ القياس</string>
+    <string name="speed_stop">إيقاف</string>
+    <string name="speed_retest">إعادة القياس</string>
+    <string name="speed_phase_idle">جاهز للقياس</string>
+    <string name="speed_phase_ping">جاري قياس البنق…</string>
+    <string name="speed_phase_download">جاري قياس التحميل…</string>
+    <string name="speed_phase_upload">جاري قياس الرفع…</string>
+    <string name="speed_phase_done">اكتمل القياس</string>
+    <string name="speed_phase_error">تعذّر القياس</string>
+    <string name="speed_download">التحميل</string>
+    <string name="speed_upload">الرفع</string>
+    <string name="speed_ping">البنق (Ping)</string>
+    <string name="speed_jitter">التذبذب (Jitter)</string>
+    <string name="speed_live_now">السحب اللحظي على جهازك</string>
+    <string name="speed_quality_excellent">سرعة ممتازة — مناسبة لبث 4K والألعاب</string>
+    <string name="speed_quality_good">سرعة جيدة جداً — مناسبة للبث والمكالمات</string>
+    <string name="speed_quality_medium">سرعة متوسطة — مناسبة للتصفح والفيديو العادي</string>
+    <string name="speed_quality_low">سرعة منخفضة — تحقّق من الأجهزة المستهلكة</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_hero_bg">خلفية حالة الشبكة</string>
+    <string name="cd_device_icon">أيقونة نوع الجهاز</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_toggle_password">إظهار أو إخفاء كلمة المرور</string>
+    <string name="cd_reload_page">إعادة تحميل الصفحة</string>
+</resources>

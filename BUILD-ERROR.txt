@@ -1,6 +1,0 @@
-org.gradle.internal.exceptions.LocationAwareException: Execution failed for task ':app:checkDebugDuplicateClasses'.
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:checkDebugDuplicateClasses'.
-org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing com.android.build.gradle.internal.tasks.CheckDuplicatesRunnable
-java.lang.RuntimeException: Duplicate class org.bouncycastle.asn1.iana.IANAObjectIdentifiers found in modules bcprov-jdk15to18-1.85.jar -> bcprov-jdk15to18-1.85 (org.bouncycastle:bcprov-jdk15to18:1.85) and bcutil-jdk15to18-1.85.jar -> bcutil-jdk15to18-1.85 (org.bouncycastle:bcutil-jdk15to18:1.85)
-
-Learn how to fix dependency resolution errors at https://d.android.com/r/tools/classpath-sync-errors

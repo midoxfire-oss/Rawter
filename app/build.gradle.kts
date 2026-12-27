@@ -65,7 +65,6 @@ android {
   }
   packaging {
     resources {
-      pickFirsts += "org/bouncycastle/asn1/iana/IANAObjectIdentifiers.class"
       excludes += setOf(
         "META-INF/*.SF",
         "META-INF/*.DSA",
@@ -139,9 +138,12 @@ dependencies {
   // Legacy TLS (TLS 1.0 / RC4 / 3DES) for router panels WebView refuses;
   // used only by LegacyRouterProxy against the user's own LAN router.
   implementation("org.bouncycastle:bcprov-jdk15to18:1.85")
-  // bcutil (transitive) is required at runtime by BCJSSE; it overlaps
-  // bcprov in exactly one class, resolved by pickFirsts below.
-  implementation("org.bouncycastle:bctls-jdk15to18:1.85")
+  // bcutil (transitive) overlaps bcprov in one class and cannot be packaged
+  // on Android; the few bcutil classes BCJSSE needs are provided as minimal
+  // stand-ins under src/main/java/org/bouncycastle/asn1/.
+  implementation("org.bouncycastle:bctls-jdk15to18:1.85") {
+    exclude(group = "org.bouncycastle", module = "bcutil-jdk15to18")
+  }
   // implementation(libs.play.services.location)
   // implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)

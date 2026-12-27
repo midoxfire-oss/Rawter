@@ -32,7 +32,8 @@ import org.bouncycastle.jsse.provider.BouncyCastleJsseProvider
  * random token cookie); this proxy talks to the router itself with a TLS
  * client that enables every protocol/cipher it supports:
  *   1. platform TLS (Conscrypt) with TLSv1/TLSv1.1 re-enabled,
- *   2. BouncyCastle JSSE, which still implements RC4/3DES/DES-era suites,
+ *   2. BouncyCastle JSSE (SSLv3/TLS1.0/TLS1.1 and 3DES-era suites, e.g.
+ *      WE ZTE/Huawei panels),
  *   3. plain HTTP as a last resort (rejected if it only redirects to https).
  *
  * Only ever proxies to the one private-LAN router host it was created for.
@@ -519,6 +520,16 @@ class LegacyRouterProxy(
             }
             if (Security.getProvider("BC") == null) {
                 Security.addProvider(BouncyCastleProvider())
+            }
+            // BCJSSE honours jdk.tls.disabledAlgorithms, which on some
+            // runtimes disables TLSv1/TLSv1.1/3DES even when explicitly
+            // enabled on the socket. This proxy only ever talks to the
+            // user's own LAN router panel, so clear it before BCJSSE loads.
+            try {
+                Security.setProperty("jdk.tls.disabledAlgorithms", "")
+                Security.setProperty("jdk.certpath.disabledAlgorithms", "")
+            } catch (_: Exception) {
+                // Best effort; BCJSSE still tries with runtime defaults.
             }
             if (Security.getProvider("BCJSSE") == null) {
                 Security.addProvider(BouncyCastleJsseProvider())

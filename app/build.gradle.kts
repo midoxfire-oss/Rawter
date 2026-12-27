@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.routerpro.kzvqtr"
     minSdk = 24
     targetSdk = 34
-    versionCode = 2
-    versionName = "1.0.1"
+    versionCode = 3
+    versionName = "1.0.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -62,6 +62,16 @@ android {
   buildFeatures {
     compose = true
     buildConfig = true
+  }
+  packaging {
+    resources {
+      excludes += setOf(
+        "META-INF/*.SF",
+        "META-INF/*.DSA",
+        "META-INF/*.RSA",
+        "META-INF/versions/**",
+      )
+    }
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
@@ -125,6 +135,10 @@ dependencies {
   // implementation(libs.moshi.kotlin)
   implementation(libs.okhttp)
   implementation(libs.zxing.core)
+  // Legacy TLS (TLS 1.0 / RC4 / 3DES) for router panels WebView refuses;
+  // used only by LegacyRouterProxy against the user's own LAN router.
+  implementation("org.bouncycastle:bcprov-jdk15to18:1.85")
+  implementation("org.bouncycastle:bctls-jdk15to18:1.85")
   // implementation(libs.play.services.location)
   // implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)

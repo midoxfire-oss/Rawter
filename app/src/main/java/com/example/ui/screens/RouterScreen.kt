@@ -72,6 +72,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
 import com.example.data.local.RouterConfig
 import com.example.data.local.RouterType
+import com.example.data.network.LegacyRouterProxy
 import com.example.data.network.NetworkTools
 import com.example.data.network.RouterProbe
 import com.example.ui.RouterUiState
@@ -558,6 +559,14 @@ fun RouterWebViewScreen(
     val allowedHost = remember(url) {
         runCatching { android.net.Uri.parse(url).host.orEmpty() }.getOrDefault("")
     }
+    // Set by the WebView factory; lets the top bar start legacy mode manually
+    // and lets disposal stop the proxy.
+    val legacyHolder = remember {
+        object {
+            var start: (() -> Unit)? = null
+            var stop: (() -> Unit)? = null
+        }
+    }
 
     BackHandler {
         val wv = webViewRef
@@ -590,6 +599,9 @@ fun RouterWebViewScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                TextButton(onClick = { legacyHolder.start?.invoke() }) {
+                    Text("توافق قديم")
+                }
                 IconButton(onClick = { webViewRef?.reload() }) {
                     Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.cd_reload_page))
                 }
@@ -607,7 +619,7 @@ fun RouterWebViewScreen(
                     // The panel is plain HTTP on the LAN (cleartext allowed in
                     // the manifest); its own subresources must load too.
                     settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-                    webViewClient = object : WebViewClient() {
+                    val panelClient = object : WebViewClient() {
                         // Routers that force http -> https with legacy TLS make
                         // WebView fail with ERR_SSL_VERSION_OR_CIPHER_MISMATCH.
                         // Keep the panel on HTTP: rewrite https navigations to
@@ -616,10 +628,49 @@ fun RouterWebViewScreen(
                         private val downgradeTimes = mutableListOf<Long>()
                         private var httpsFallbackTried = false
                         private var httpsWorks = false
+                        private var legacyProxy: LegacyRouterProxy? = null
+                        private var legacyStarted = false
 
                         private fun isSafeHost(host: String): Boolean =
                             host.equals(allowedHost, ignoreCase = true) ||
+                                host == "127.0.0.1" ||
                                 RouterProbe.isPrivateLanHost(host)
+
+                        // Last resort when the router forces legacy HTTPS and
+                        // serves no HTTP at all: proxy the panel through a
+                        // loopback server whose TLS client still speaks the
+                        // old protocols/ciphers WebView refuses. No router
+                        // setting needs changing.
+                        fun startLegacyMode(view: WebView) {
+                            if (legacyStarted) {
+                                legacyProxy?.let { view.loadUrl(it.start()) }
+                                return
+                            }
+                            legacyStarted = true
+                            view.loadDataWithBaseURL(
+                                null,
+                                "<html dir=\"rtl\" lang=\"ar\"><body style=\"font-family:sans-serif;padding:24px\">" +
+                                    "<h3>جاري فتح لوحة الراوتر بوضع التوافق القديم…</h3>" +
+                                    "<p>التطبيق بيتصل بالراوتر بتشفير قديم متوافق، من غير ما تغيّر أي إعدادات في الراوتر.</p></body></html>",
+                                "text/html",
+                                "utf-8",
+                                null,
+                            )
+                            Thread {
+                                val proxy = LegacyRouterProxy(allowedHost)
+                                legacyProxy = proxy
+                                val proxyUrl = runCatching { proxy.start() }.getOrNull()
+                                view.post {
+                                    if (proxyUrl != null) view.loadUrl(proxyUrl)
+                                }
+                            }.apply { isDaemon = true }.start()
+                        }
+
+                        fun stopLegacyMode() {
+                            runCatching { legacyProxy?.stop() }
+                            legacyProxy = null
+                            legacyStarted = false
+                        }
 
                         private fun downgradeToHttp(view: WebView, httpsUrl: String): Boolean {
                             val httpUrl = NetworkTools.downgradeHttpsToHttp(httpsUrl) ?: return false
@@ -627,18 +678,11 @@ fun RouterWebViewScreen(
                             downgradeTimes.removeAll { now - it > 15_000 }
                             downgradeTimes.add(now)
                             if (downgradeTimes.size > 3) {
-                                view.loadDataWithBaseURL(
-                                    null,
-                                    "<html dir=\"rtl\" lang=\"ar\"><body style=\"font-family:sans-serif;padding:24px\">" +
-                                        "<h3>تعذّر فتح لوحة الراوتر</h3>" +
-                                        "<p>الراوتر بيحوّل الاتصال إجباريًا إلى HTTPS بتشفير قديم لا يقبله المتصفح الداخلي، " +
-                                        "ولا يقدّم اللوحة عبر HTTP.</p>" +
-                                        "<p>جرّب فتح عنوان الراوتر من متصفح الهاتف، أو عطّل خيار تحويل HTTP إلى HTTPS " +
-                                        "من إعدادات الراوتر إن وُجد، ثم أعد فتح اللوحة من هنا.</p></body></html>",
-                                    "text/html",
-                                    "utf-8",
-                                    null,
-                                )
+                                // Router forces legacy HTTPS and serves no
+                                // HTTP: switch to the in-app legacy proxy
+                                // instead of asking the user to change
+                                // router settings they may not even find.
+                                startLegacyMode(view)
                                 return true
                             }
                             view.loadUrl(httpUrl)
@@ -653,6 +697,16 @@ fun RouterWebViewScreen(
                             val scheme = reqUri.scheme?.lowercase()
                             val host = reqUri.host.orEmpty()
                             if (!isSafeHost(host)) return true
+                            if (legacyStarted && view != null &&
+                                host.equals(allowedHost, ignoreCase = true)
+                            ) {
+                                // Absolute router link escaped rewriting;
+                                // send it through the legacy proxy instead.
+                                val path = reqUri.encodedPath.orEmpty().ifBlank { "/" } +
+                                    (reqUri.encodedQuery?.let { "?$it" } ?: "")
+                                legacyProxy?.let { view.loadUrl(it.urlFor(path)) }
+                                return true
+                            }
                             if (scheme == "https" && view != null && !httpsWorks) {
                                 return downgradeToHttp(view, reqUri.toString())
                             }
@@ -711,11 +765,15 @@ fun RouterWebViewScreen(
                             if (isSafeHost(host)) handler?.proceed() else handler?.cancel()
                         }
                     }
+                    webViewClient = panelClient
+                    legacyHolder.start = { panelClient.startLegacyMode(this) }
+                    legacyHolder.stop = { panelClient.stopLegacyMode() }
                     loadUrl(url)
                     webViewRef = this
                 }
             },
             onRelease = { wv ->
+                legacyHolder.stop?.invoke()
                 wv.stopLoading()
                 wv.destroy()
             },

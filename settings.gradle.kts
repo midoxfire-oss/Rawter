@@ -36,32 +36,3 @@ rootProject.name = "RouterPro"
 
 include(":app")
 
-// TEMP diagnostic: surface CI build failure text in-repo (logs need admin).
-gradle.buildFinished {
-    val failure = failure
-    if (failure != null) {
-        try {
-            val text = buildString {
-                var e: Throwable? = failure
-                while (e != null) {
-                    appendLine(e.toString())
-                    e = e.cause
-                }
-            }
-            val file = java.io.File(rootDir, "BUILD-ERROR.txt")
-            if (!file.exists() || file.readText() != text) {
-                file.writeText(text)
-                fun git(vararg args: String) {
-                    ProcessBuilder(listOf("git") + args)
-                        .directory(rootDir).inheritIO().start().waitFor()
-                }
-                git("config", "user.email", "ci@routerpro.local")
-                git("config", "user.name", "ci-diagnostic")
-                git("add", "BUILD-ERROR.txt")
-                git("commit", "-m", "ci: record build failure diagnostic")
-                git("push", "origin", "HEAD:main")
-            }
-        } catch (_: Exception) {
-        }
-    }
-}

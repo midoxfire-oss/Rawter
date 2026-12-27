@@ -138,7 +138,10 @@ dependencies {
   // Legacy TLS (TLS 1.0 / RC4 / 3DES) for router panels WebView refuses;
   // used only by LegacyRouterProxy against the user's own LAN router.
   implementation("org.bouncycastle:bcprov-jdk15to18:1.85")
-  implementation("org.bouncycastle:bctls-jdk15to18:1.85")
+  implementation("org.bouncycastle:bctls-jdk15to18:1.85") {
+    // bcutil duplicates classes already inside bcprov (duplicate-class check).
+    exclude(group = "org.bouncycastle", module = "bcutil-jdk15to18")
+  }
   // implementation(libs.play.services.location)
   // implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)

@@ -375,6 +375,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.setThemeMode(mode) }
     }
 
+    fun setSupportPhone(phone: String) {
+        viewModelScope.launch { repository.setSupportPhone(phone) }
+    }
+
     fun toggleHardeningItem(id: String) {
         viewModelScope.launch { repository.toggleHardeningItem(id) }
     }

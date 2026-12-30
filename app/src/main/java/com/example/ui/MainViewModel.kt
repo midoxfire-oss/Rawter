@@ -117,6 +117,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var speedTestJob: Job? = null
 
     init {
+        refreshCentralSupportPhone()
         refreshNetworkInfo()
         observePollingLoop()
         startScheduleMonitor()
@@ -375,8 +376,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.setThemeMode(mode) }
     }
 
-    fun setSupportPhone(phone: String) {
-        viewModelScope.launch { repository.setSupportPhone(phone) }
+    /** Re-fetch the central support number (app start + opening Settings). */
+    fun refreshCentralSupportPhone() {
+        viewModelScope.launch { repository.refreshCentralSupportPhone() }
     }
 
     fun toggleHardeningItem(id: String) {

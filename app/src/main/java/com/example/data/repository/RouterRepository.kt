@@ -24,6 +24,12 @@ import com.example.data.network.SecurityAuditReport
 import com.example.data.network.SecurityAuditor
 import com.example.ui.theme.ThemeMode
 import com.example.util.FormatUtils
+import com.example.util.SupportContact
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
@@ -394,7 +400,27 @@ class RouterRepository(
     suspend fun setPollingSeconds(seconds: Int) = vault.setPollingSeconds(seconds)
     suspend fun setAutoCutEnabled(enabled: Boolean) = vault.setAutoCutEnabled(enabled)
     suspend fun setThemeMode(mode: ThemeMode) = vault.setThemeMode(mode)
-    suspend fun setSupportPhone(phone: String) = vault.setSupportPhone(phone)
+    /**
+     * Fetches the owner-controlled central support number and caches it for
+     * offline use. Any failure (offline, 404, bad JSON) keeps the cache.
+     */
+    suspend fun refreshCentralSupportPhone() {
+        val fetched = withContext(Dispatchers.IO) {
+            runCatching {
+                val client = OkHttpClient.Builder()
+                    .connectTimeout(6, TimeUnit.SECONDS)
+                    .readTimeout(8, TimeUnit.SECONDS)
+                    .build()
+                val request = Request.Builder().url(SupportContact.CENTRAL_ENDPOINT).get().build()
+                client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) null
+                    else response.body?.string()?.let { SupportContact.parseCentralResponse(it) }
+                }
+            }.getOrNull()
+        }
+        // Only a valid central response (incl. explicit unset) replaces the cache.
+        if (fetched != null) vault.cacheCentralSupportPhone(fetched.phoneDigits)
+    }
     suspend fun toggleHardeningItem(id: String) = vault.toggleHardeningItem(id)
 
     suspend fun runGatewaySecurityAudit(): DriverResult<SecurityAuditReport> {

@@ -34,13 +34,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -65,7 +63,7 @@ fun SettingsScreen(
     onPollingChange: (Int) -> Unit,
     onAutoCutChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
-    onSupportPhoneChange: (String) -> Unit,
+    onSupportRefresh: () -> Unit,
     onRequestLocationPermission: () -> Unit,
     onClearLocalData: () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,14 +90,15 @@ fun SettingsScreen(
 
         item(key = "support") {
             val context = LocalContext.current
-            var phoneInput by remember(config.supportPhone) { mutableStateOf(config.supportPhone) }
+            // Central owner-controlled number: fetch fresh when Settings opens,
+            // show the cached one meanwhile/offline. Customers cannot edit it.
+            LaunchedEffect(Unit) { onSupportRefresh() }
+            val digits = SupportContact.normalize(config.centralSupportPhone)
             var supportMessage by remember { mutableStateOf<String?>(null) }
             val notSetMsg = stringResource(R.string.support_not_set)
             val noAppMsg = stringResource(R.string.support_no_app)
-            val savedMsg = stringResource(R.string.support_saved)
 
             fun openSupport(whatsApp: Boolean) {
-                val digits = SupportContact.normalize(phoneInput)
                 if (digits == null) {
                     supportMessage = notSetMsg
                     return
@@ -128,31 +127,18 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(stringResource(R.string.support_title), style = MaterialTheme.typography.titleMedium)
-                    OutlinedTextField(
-                        value = phoneInput,
-                        onValueChange = { phoneInput = it },
-                        label = { Text(stringResource(R.string.support_phone_label)) },
-                        placeholder = { Text("+20…") },
-                        supportingText = { Text(stringResource(R.string.support_phone_hint)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("support_phone_field"),
+                    Text(
+                        stringResource(R.string.support_phone_label),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedButton(
-                        onClick = {
-                            onSupportPhoneChange(phoneInput)
-                            supportMessage =
-                                if (SupportContact.normalize(phoneInput) == null) notSetMsg else savedMsg
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("support_save_button"),
-                    ) {
-                        Text(stringResource(R.string.support_save))
-                    }
+                    Text(
+                        if (digits != null) "+$digits" else notSetMsg,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (digits != null) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("support_phone_display"),
+                    )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),

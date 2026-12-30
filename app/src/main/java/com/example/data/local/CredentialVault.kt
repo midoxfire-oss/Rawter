@@ -36,7 +36,8 @@ data class RouterConfig(
     val routerName: String = "",
     val wifiSsid: String = "",
     val hasWifiPassword: Boolean = false,
-    val supportPhone: String = "",
+    /** Last centrally fetched support number (digits only), cached for offline. */
+    val centralSupportPhone: String = "",
 ) {
     val baseUrl: String
         get() {
@@ -65,7 +66,8 @@ class CredentialVault(private val context: Context) {
         val WIFI_SSID = stringPreferencesKey("wifi_ssid")
         val WIFI_PASSWORD_CT = stringPreferencesKey("wifi_password_ct")
         val WIFI_PASSWORD_IV = stringPreferencesKey("wifi_password_iv")
-        val SUPPORT_PHONE = stringPreferencesKey("support_phone")
+        // New key on purpose: ignores any number typed in the old editable 1.0.3 field.
+        val CENTRAL_SUPPORT_PHONE = stringPreferencesKey("central_support_phone")
     }
 
     val configFlow: Flow<RouterConfig> = context.routerDataStore.data.map { prefs ->
@@ -87,7 +89,7 @@ class CredentialVault(private val context: Context) {
             routerName = prefs[Keys.ROUTER_NAME].orEmpty(),
             wifiSsid = prefs[Keys.WIFI_SSID].orEmpty(),
             hasWifiPassword = !prefs[Keys.WIFI_PASSWORD_CT].isNullOrEmpty(),
-            supportPhone = prefs[Keys.SUPPORT_PHONE].orEmpty(),
+            centralSupportPhone = prefs[Keys.CENTRAL_SUPPORT_PHONE].orEmpty(),
         )
     }
 
@@ -139,8 +141,12 @@ class CredentialVault(private val context: Context) {
         context.routerDataStore.edit { it[Keys.THEME_MODE] = mode.name }
     }
 
-    suspend fun setSupportPhone(phone: String) {
-        context.routerDataStore.edit { it[Keys.SUPPORT_PHONE] = phone.trim() }
+    /** Caches the centrally fetched support number; null clears the cache. */
+    suspend fun cacheCentralSupportPhone(digits: String?) {
+        context.routerDataStore.edit { prefs ->
+            if (digits.isNullOrBlank()) prefs.remove(Keys.CENTRAL_SUPPORT_PHONE)
+            else prefs[Keys.CENTRAL_SUPPORT_PHONE] = digits
+        }
     }
 
     suspend fun toggleHardeningItem(id: String) {

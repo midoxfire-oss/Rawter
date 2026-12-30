@@ -129,12 +129,9 @@
     <string name="settings_theme_label">المظهر</string>
     <string name="support_title">تواصل / دعم</string>
     <string name="support_phone_label">رقم التواصل / الدعم</string>
-    <string name="support_phone_hint">اكتب الرقم بكود الدولة، مثال: ‎+20…‎ أو ‎+966…‎</string>
-    <string name="support_save">حفظ الرقم</string>
-    <string name="support_saved">تم حفظ رقم التواصل</string>
     <string name="support_whatsapp">واتساب</string>
     <string name="support_call">اتصال</string>
-    <string name="support_not_set">رقم الدعم غير مضبوط بعد. اكتب الرقم بكود الدولة في خانة «رقم التواصل / الدعم» واضغط «حفظ الرقم».</string>
+    <string name="support_not_set">رقم الدعم لسه ما اتضبطش. الرقم بييجي تلقائياً من صاحب البرنامج، جرّب تاني بعد ما يضبطه وتكون متصل بالنت.</string>
     <string name="support_no_app">لا يوجد تطبيق على الجهاز يفتح هذا الرابط.</string>
     <string name="theme_dark">داكن</string>
     <string name="theme_light">فاتح</string>

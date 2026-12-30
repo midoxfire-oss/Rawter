@@ -37,4 +37,41 @@ class SupportContactTest {
     fun dialUri_isInternational() {
         assertEquals("tel:+966501234567", SupportContact.dialUri("966501234567"))
     }
+
+    @Test
+    fun parseCentralResponse_readsPhoneAndUnset() {
+        assertEquals(
+            "201012345678",
+            SupportContact.parseCentralResponse(
+                "{\"phone\":\"+20 101-234-5678\",\"updatedAt\":\"2026-12-30T00:00:00Z\"}"
+            )?.phoneDigits
+        )
+        // Explicit unset is a valid response with null phone.
+        val unset = SupportContact.parseCentralResponse("{\"phone\":null,\"updatedAt\":null}")
+        assertTrue(unset != null && unset.phoneDigits == null)
+        assertTrue(
+            SupportContact.parseCentralResponse("{ \"phone\" : \"\" }")?.phoneDigits == null
+        )
+    }
+
+    @Test
+    fun parseCentralResponse_rejectsBadJsonAndInvalidPhone() {
+        assertNull(SupportContact.parseCentralResponse("not json"))
+        assertNull(SupportContact.parseCentralResponse("{}"))
+        assertNull(SupportContact.parseCentralResponse("{\"phone\":123}"))
+        // Present but invalid (no country code): keep cache, do not accept.
+        assertNull(SupportContact.parseCentralResponse("{\"phone\":\"01012345678\"}"))
+    }
+
+    @Test
+    fun resolveCentralPhone_fetchWinsFailureKeepsCache() {
+        val fetched = SupportContact.parseCentralResponse("{\"phone\":\"+966501234567\"}")
+        assertEquals("966501234567", SupportContact.resolveCentralPhone(fetched, "201012345678"))
+        // Failed fetch keeps the cached number (offline).
+        assertEquals("201012345678", SupportContact.resolveCentralPhone(null, "201012345678"))
+        assertNull(SupportContact.resolveCentralPhone(null, ""))
+        // Explicit central unset clears even a cached number.
+        val unset = SupportContact.parseCentralResponse("{\"phone\":null}")
+        assertNull(SupportContact.resolveCentralPhone(unset, "201012345678"))
+    }
 }

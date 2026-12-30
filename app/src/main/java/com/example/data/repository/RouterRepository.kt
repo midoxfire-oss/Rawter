@@ -394,6 +394,7 @@ class RouterRepository(
     suspend fun setPollingSeconds(seconds: Int) = vault.setPollingSeconds(seconds)
     suspend fun setAutoCutEnabled(enabled: Boolean) = vault.setAutoCutEnabled(enabled)
     suspend fun setThemeMode(mode: ThemeMode) = vault.setThemeMode(mode)
+    suspend fun setSupportPhone(phone: String) = vault.setSupportPhone(phone)
     suspend fun toggleHardeningItem(id: String) = vault.toggleHardeningItem(id)
 
     suspend fun runGatewaySecurityAudit(): DriverResult<SecurityAuditReport> {

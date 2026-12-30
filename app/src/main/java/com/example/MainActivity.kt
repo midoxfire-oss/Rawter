@@ -301,6 +301,7 @@ private fun RouterProApp(vm: MainViewModel) {
                                 onPollingChange = vm::setPollingSeconds,
                                 onAutoCutChange = vm::setAutoCutEnabled,
                                 onThemeModeChange = vm::setThemeMode,
+                                onSupportPhoneChange = vm::setSupportPhone,
                                 onRequestLocationPermission = {
                                     locationLauncher.launch(
                                         arrayOf(

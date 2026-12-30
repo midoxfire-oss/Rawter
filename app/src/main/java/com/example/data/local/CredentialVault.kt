@@ -36,6 +36,7 @@ data class RouterConfig(
     val routerName: String = "",
     val wifiSsid: String = "",
     val hasWifiPassword: Boolean = false,
+    val supportPhone: String = "",
 ) {
     val baseUrl: String
         get() {
@@ -64,6 +65,7 @@ class CredentialVault(private val context: Context) {
         val WIFI_SSID = stringPreferencesKey("wifi_ssid")
         val WIFI_PASSWORD_CT = stringPreferencesKey("wifi_password_ct")
         val WIFI_PASSWORD_IV = stringPreferencesKey("wifi_password_iv")
+        val SUPPORT_PHONE = stringPreferencesKey("support_phone")
     }
 
     val configFlow: Flow<RouterConfig> = context.routerDataStore.data.map { prefs ->
@@ -85,6 +87,7 @@ class CredentialVault(private val context: Context) {
             routerName = prefs[Keys.ROUTER_NAME].orEmpty(),
             wifiSsid = prefs[Keys.WIFI_SSID].orEmpty(),
             hasWifiPassword = !prefs[Keys.WIFI_PASSWORD_CT].isNullOrEmpty(),
+            supportPhone = prefs[Keys.SUPPORT_PHONE].orEmpty(),
         )
     }
 
@@ -134,6 +137,10 @@ class CredentialVault(private val context: Context) {
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.routerDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun setSupportPhone(phone: String) {
+        context.routerDataStore.edit { it[Keys.SUPPORT_PHONE] = phone.trim() }
     }
 
     suspend fun toggleHardeningItem(id: String) {

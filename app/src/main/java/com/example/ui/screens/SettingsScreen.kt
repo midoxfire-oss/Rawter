@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -18,19 +22,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,13 +47,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.RouterConfig
 import com.example.ui.theme.LocalStatusColors
 import com.example.ui.theme.ThemeMode
+import com.example.util.SupportContact
 
 @Composable
 fun SettingsScreen(
@@ -53,6 +65,7 @@ fun SettingsScreen(
     onPollingChange: (Int) -> Unit,
     onAutoCutChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onSupportPhoneChange: (String) -> Unit,
     onRequestLocationPermission: () -> Unit,
     onClearLocalData: () -> Unit,
     modifier: Modifier = Modifier,
@@ -73,6 +86,111 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+
+
+        item(key = "support") {
+            val context = LocalContext.current
+            var phoneInput by remember(config.supportPhone) { mutableStateOf(config.supportPhone) }
+            var supportMessage by remember { mutableStateOf<String?>(null) }
+            val notSetMsg = stringResource(R.string.support_not_set)
+            val noAppMsg = stringResource(R.string.support_no_app)
+            val savedMsg = stringResource(R.string.support_saved)
+
+            fun openSupport(whatsApp: Boolean) {
+                val digits = SupportContact.normalize(phoneInput)
+                if (digits == null) {
+                    supportMessage = notSetMsg
+                    return
+                }
+                val intent = if (whatsApp) {
+                    Intent(Intent.ACTION_VIEW, Uri.parse(SupportContact.whatsAppUrl(digits)))
+                } else {
+                    Intent(Intent.ACTION_DIAL, Uri.parse(SupportContact.dialUri(digits)))
+                }
+                try {
+                    context.startActivity(intent)
+                    supportMessage = null
+                } catch (e: ActivityNotFoundException) {
+                    supportMessage = noAppMsg
+                }
+            }
+
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(stringResource(R.string.support_title), style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(
+                        value = phoneInput,
+                        onValueChange = { phoneInput = it },
+                        label = { Text(stringResource(R.string.support_phone_label)) },
+                        placeholder = { Text("+20…") },
+                        supportingText = { Text(stringResource(R.string.support_phone_hint)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("support_phone_field"),
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            onSupportPhoneChange(phoneInput)
+                            supportMessage =
+                                if (SupportContact.normalize(phoneInput) == null) notSetMsg else savedMsg
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("support_save_button"),
+                    ) {
+                        Text(stringResource(R.string.support_save))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = { openSupport(whatsApp = true) },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("support_whatsapp_button"),
+                        ) {
+                            Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.support_whatsapp))
+                        }
+                        Button(
+                            onClick = { openSupport(whatsApp = false) },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("support_call_button"),
+                        ) {
+                            Icon(Icons.Outlined.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.support_call))
+                        }
+                    }
+                    supportMessage?.let { msg ->
+                        Text(
+                            msg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("support_message"),
+                        )
+                    }
+                }
             }
         }
 
